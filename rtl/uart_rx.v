@@ -7,6 +7,7 @@ module uart_rx (
     input  wire       line_in,
     input  wire       use_parity,
     input  wire       expect_odd,
+    input  wire       clr,        // 中途清线钩给出的同步清线请求（净空重开口径有效）
     output reg        busy,
     output reg [7:0]  data,
     output reg        frame_err,
@@ -41,7 +42,20 @@ module uart_rx (
             sample_par <= 1'b0;
         end else begin
             done <= 1'b0;
-            case (state)
+            // 清线脉冲（仅净空重开口径由 mid_pulse 拉起）：
+            // 收字成列不残留脉冲之前的半帧，位相位与节拍进度一并退回空闲，
+            // 冷启动之外的中途清线同样回到 S_IDLE 等待新起位。
+            if (clr) begin
+                state      <= S_IDLE;
+                busy       <= 1'b0;
+                data       <= 8'h00;
+                frame_err  <= 1'b0;
+                parity_err <= 1'b0;
+                shift      <= 8'h00;
+                bit_idx    <= 4'd0;
+                saw_start  <= 1'b0;
+                sample_par <= 1'b0;
+            end else case (state)
                 S_IDLE: begin
                     busy <= 1'b0;
                     if (!line_in) begin

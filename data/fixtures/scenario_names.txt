@@ -7,8 +7,10 @@ dense_tick
 sparse_tick
 break_short
 break_long
+mid_clear_early
 half_frame_cut
 stop_bit_glitch
+mid_clear_parity
 start_bit_bounce
 loop_multi_bytes
 rx_only_idle

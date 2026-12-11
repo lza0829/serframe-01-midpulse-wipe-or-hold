@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
+import Inspect from "./Inspect.jsx";
 
 async function api(path, opts) {
   const res = await fetch(path, {
@@ -11,9 +12,34 @@ async function api(path, opts) {
   return data;
 }
 
+function DataTable({ table }) {
+  if (!table?.headers) return null;
+  return (
+    <table>
+      <thead>
+        <tr>
+          {table.headers.map((h) => (
+            <th key={h}>{h}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {(table.rows || []).map((row, i) => (
+          <tr key={i}>
+            {row.map((cell, j) => (
+              <td key={j}>{cell}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 // 顶栏横排芯片：避开纹深左栏 / 场序右侧索引 / 热格顶栏步骤条用名
 const NAV = [
   ["/", "线册首页"],
+  ["/inspect", "巡检页面"],
   ["/txwave", "发沿线拍"],
   ["/rxbytes", "收字成列"],
   ["/edges", "起止格位"],
@@ -51,26 +77,14 @@ function Panel({ title, data, err, busy, onRefresh, extra }) {
         </ol>
       )}
       {data?.report && <pre className="memo">{data.report}</pre>}
-      {data?.table?.headers && (
-        <table>
-          <thead>
-            <tr>
-              {data.table.headers.map((h) => (
-                <th key={h}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {(data.table.rows || []).map((row, i) => (
-              <tr key={i}>
-                {row.map((cell, j) => (
-                  <td key={j}>{cell}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      <DataTable table={data?.table} />
+      {Array.isArray(data?.tables) &&
+        data.tables.map((t, i) => (
+          <div className="table-block" key={i}>
+            {t.title && <h3 className="table-title">{t.title}</h3>}
+            <DataTable table={t} />
+          </div>
+        ))}
     </section>
   );
 }
@@ -141,6 +155,7 @@ export default function App() {
     <Shell>
       <Routes>
         <Route path="/" element={<Page title="线册首页" path="/api/catalog" />} />
+        <Route path="/inspect" element={<Inspect />} />
         <Route
           path="/txwave"
           element={<Page title="发沿线拍" path="/api/txwave" method="POST" runLabel="跑发沿" />}

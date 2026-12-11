@@ -1,0 +1,7 @@
+# api 镜像构建上下文（仓库根）排除物；Dockerfile.api 只 COPY 明确目录
+.git/
+**/__pycache__/
+*.pyc
+frontend/node_modules/
+frontend/dist/
+data/runs/*.vvp
